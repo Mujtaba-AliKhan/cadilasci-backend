@@ -1,0 +1,25 @@
+import { constants } from "crypto";
+import { Schema, model } from "mongoose";
+
+const productSchema = new Schema({}, { timestamps: true, versionKey: false });
+
+function currentLocalTimePlusOffset() {
+  const now = new Date();
+  const offset = 5.5 * 6 * 6 * 1000;
+  return new Date(now.getTime() + offset);
+}
+
+productSchema.pre("save", function (next) {
+  const currentTime = currentLocalTimePlusOffset();
+  this.createdAt = currentTime;
+  this.updatedAt = currentTime;
+  next();
+});
+
+productSchema.pre("findOneAndUpdate", function (next) {
+  this.updatedAt = currentLocalTimePlusOffset();
+  next();
+});
+
+const productmodel = model("product", productSchema);
+export default productmodel;
