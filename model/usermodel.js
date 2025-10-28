@@ -1,0 +1,36 @@
+import { Schema, model } from "mongoose";
+
+const userSchema = new Schema(
+  {
+    name: String,
+    email: String,
+    mobile: String,
+    role: {
+      type: String,
+      default: "user",
+    },
+    password: String,
+  },
+  { timestamps: true, versionKey: false }
+);
+
+function currentLocalTimePlusOffset() {
+  const now = new Date();
+  const offset = 5.5 * 6 * 6 * 1000;
+  return new Date(now.getTime() + offset);
+}
+
+userSchema.pre("save", function (next) {
+  const currentTime = currentLocalTimePlusOffset();
+  this.createdAt = currentTime;
+  this.updatedAt = currentTime;
+  next();
+});
+
+userSchema.pre("findOneAndUpdate", function (next) {
+  this.updatedAt = currentLocalTimePlusOffset();
+  next();
+});
+
+const usermodel = model("user", userSchema);
+export default usermodel;
