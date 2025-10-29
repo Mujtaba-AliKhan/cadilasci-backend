@@ -4,7 +4,6 @@ import {
   generateAccessToken,
 } from "../../helper/helperFunction.js";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
-
 import usermodel from "../../model/usermodel.js";
 
 const authRouter = Router();

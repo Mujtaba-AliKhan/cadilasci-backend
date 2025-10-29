@@ -7,7 +7,10 @@ import morgan from "morgan";
 import bodyParser from "body-parser";
 import authRouter from "./routes/auth/authRouter.js";
 import userRouter from "./routes/user/userRouter.js";
+import adminRouter from "./routes/admin/adminRouter.js";
 
+const app = express();
+const port = config.PORT;
 app.set("trust proxy", true);
 
 morgan.token("remote-addr", function (req) {
@@ -43,6 +46,7 @@ app.use((err, req, res, next) => {
 //routing
 app.use("/api/auth", authRouter);
 app.use("/api/user", userRouter);
+app.use("/api/admin", adminRouter);
 
 dbConnect()
   .then(() => {
