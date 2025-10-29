@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
-import contactmodel from "../../model/contactmodel";
+import contactmodel from "../../model/contactmodel.js";
 
 const admincontactRouter = Router();
 

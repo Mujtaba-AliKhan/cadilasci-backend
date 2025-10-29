@@ -12,7 +12,7 @@ const contactSchema = new Schema(
 
 function currentLocalTimePlusOffset() {
   const now = new Date();
-  const offset = 5.5 * 6 * 6 * 1000;
+  const offset = 5.5 * 60 * 60 * 1000;
   return new Date(now.getTime() + offset);
 }
 

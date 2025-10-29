@@ -5,7 +5,7 @@ const productSchema = new Schema({}, { timestamps: true, versionKey: false });
 
 function currentLocalTimePlusOffset() {
   const now = new Date();
-  const offset = 5.5 * 6 * 6 * 1000;
+  const offset = 5.5 * 60 * 60 * 1000;
   return new Date(now.getTime() + offset);
 }
 
@@ -23,3 +23,4 @@ productSchema.pre("findOneAndUpdate", function (next) {
 
 const productmodel = model("product", productSchema);
 export default productmodel;
+s;
