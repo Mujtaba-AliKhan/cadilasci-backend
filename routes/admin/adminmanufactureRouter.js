@@ -159,7 +159,7 @@ async function deleteimagemanufactureHandler(req, res) {
 
     const manufactures = await manufacturesmodel.findById(_id);
     if (!manufactures) {
-      return errorResponse(res, 404, "Blog not found");
+      return errorResponse(res, 404, "manufactures not found");
     }
 
     const imageUrl = manufactures.image;
@@ -178,7 +178,7 @@ async function deleteimagemanufactureHandler(req, res) {
 
     return successResponse(
       res,
-      "Blog image deleted successfully",
+      "manufactures image deleted successfully",
       manufactures
     );
   } catch (error) {
