@@ -122,7 +122,8 @@ export function deleteSession(id) {
 }
 
 export async function Admin() {
-  const admins = process.env.ADMIN;
+  const adminstr = process.env.ADMIN;
+  const admins = adminstr.split(",");
 
   for (const email of admins) {
     const exist = await usermodel.findOne({ email });
@@ -131,12 +132,12 @@ export async function Admin() {
         firstname: "admin",
         lastname: "admin",
         email: email,
-        role: "Admin",
-        mobile: "+91 (040) 2999 4717",
-        password: bcryptPassword("TeamCT0832#*"),
+        role: "admin",
+        mobile: 12345679,
+        password: bcryptPassword("CadilaSci@0832#*"),
       });
     } else {
-      return console.log("admin already exist");
+      console.log("admin already exist");
     }
   }
 }

@@ -6,6 +6,7 @@ const contactSchema = new Schema(
     lastname: String,
     email: String,
     message: String,
+    country: String,
   },
   { timestamps: true, versionKey: false }
 );

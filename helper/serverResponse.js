@@ -1,4 +1,4 @@
-export function successResponse(res, data, message) {
+export function successResponse(res, message, data = null) {
   return res.status(200).json({
     status: 200,
     error: false,
@@ -8,7 +8,7 @@ export function successResponse(res, data, message) {
 }
 
 export function errorResponse(res, statusCode, message) {
-  res.status(statusCode).json({
+  return res.status(statusCode).json({
     status: statusCode,
     error: true,
     message,

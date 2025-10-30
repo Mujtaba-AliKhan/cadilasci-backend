@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
 import manufacturesmodel from "../../model/manufacturesmodel.js";
+import adminuploadmanufactureRouter from "./adminuploadmanufactureRouter.js";
 
 const adminmanufactureRouter = Router();
 
@@ -9,6 +10,7 @@ adminmanufactureRouter.post("/create", createmanufactureHandler);
 adminmanufactureRouter.put("/update", updatemanufactureHandler);
 adminmanufactureRouter.delete("/delete", deletemanufactureHandler);
 adminmanufactureRouter.delete("/deleteimage", deleteimagemanufactureHandler);
+adminmanufactureRouter.use("/upload", adminuploadmanufactureRouter);
 
 export default adminmanufactureRouter;
 
@@ -74,7 +76,7 @@ async function getallmanufactureHandler(req, res) {
 async function createmanufactureHandler(req, res) {
   try {
     const { title, descripiton } = req.body;
-    if (!title || !descripiton) {
+    if (!title) {
       return errorResponse(res, 400, "some params are missing");
     }
     const params = { title, descripiton };
