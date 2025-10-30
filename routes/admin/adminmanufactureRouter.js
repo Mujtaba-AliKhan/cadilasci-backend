@@ -9,7 +9,7 @@ adminmanufactureRouter.post("/", getallmanufactureHandler);
 adminmanufactureRouter.post("/create", createmanufactureHandler);
 adminmanufactureRouter.put("/update", updatemanufactureHandler);
 adminmanufactureRouter.delete("/delete", deletemanufactureHandler);
-adminmanufactureRouter.delete("/deleteimage", deleteimagemanufactureHandler);
+adminmanufactureRouter.delete("/image/delete", deleteimagemanufactureHandler);
 adminmanufactureRouter.use("/upload", adminuploadmanufactureRouter);
 
 export default adminmanufactureRouter;
@@ -75,11 +75,11 @@ async function getallmanufactureHandler(req, res) {
 
 async function createmanufactureHandler(req, res) {
   try {
-    const { title, descripiton } = req.body;
+    const { title, description } = req.body;
     if (!title) {
       return errorResponse(res, 400, "some params are missing");
     }
-    const params = { title, descripiton };
+    const params = { title, description };
     const manufacture = await manufacturesmodel.create(params);
     successResponse(res, "manufacture created successfully", manufacture);
   } catch (error) {
@@ -92,7 +92,7 @@ async function updatemanufactureHandler(req, res) {
   try {
     const { _id, ...updatedData } = req.body;
     const options = { new: true };
-    if (!updatedData.title || !updatedData.descripiton) {
+    if (!updatedData.title || !updatedData.descripton) {
       return errorResponse(res, 404, "Some params are missing");
     }
     const updated = await manufacturesmodel.findByIdAndUpdate(
@@ -110,7 +110,7 @@ async function updatemanufactureHandler(req, res) {
 async function deletemanufactureHandler(req, res) {
   try {
     const { _id } = req.body;
-    if (_id) {
+    if (!_id) {
       return errorResponse(res, 400, "some params are missing");
     }
     const manufacture = await manufacturesmodel.findByIdAndDelete({ _id: _id });

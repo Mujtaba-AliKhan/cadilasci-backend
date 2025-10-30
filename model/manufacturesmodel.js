@@ -26,7 +26,7 @@ manufacturesSchema.pre("save", function (next) {
 });
 
 manufacturesSchema.pre("findOneAndUpdate", function (next) {
-  const currentTime = currentLocalTimePlusOffset;
+  const currentTime = currentLocalTimePlusOffset();
   this.set({ updatedAt: currentTime });
   next();
 });
