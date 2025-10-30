@@ -3,7 +3,6 @@ import { Schema, model } from "mongoose";
 const manufacturesSchema = new Schema(
   {
     title: String,
-    description: String,
     image: {
       type: String,
       default: "",

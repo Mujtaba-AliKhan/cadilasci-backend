@@ -44,7 +44,7 @@ async function getallmanufactureHandler(req, res) {
     // Apply search
     if (search.trim()) {
       const searchRegex = new RegExp(search.trim(), "i");
-      const searchFields = ["title", "description"]; // Adjust based on job schema fields
+      const searchFields = ["title"]; // Adjust based on job schema fields
       const searchConditions = searchFields.map((field) => ({
         [field]: { $regex: searchRegex },
       }));
@@ -83,11 +83,11 @@ async function getallmanufactureHandler(req, res) {
 
 async function createmanufactureHandler(req, res) {
   try {
-    const { title, description } = req.body;
+    const { title } = req.body;
     if (!title) {
       return errorResponse(res, 400, "some params are missing");
     }
-    const params = { title, description };
+    const params = { title };
     const manufacture = await manufacturesmodel.create(params);
     successResponse(res, "manufacture created successfully", manufacture);
   } catch (error) {
@@ -100,7 +100,7 @@ async function updatemanufactureHandler(req, res) {
   try {
     const { _id, ...updatedData } = req.body;
     const options = { new: true };
-    if (!updatedData.title || !updatedData.descripton) {
+    if (!updatedData.title) {
       return errorResponse(res, 404, "Some params are missing");
     }
     const updated = await manufacturesmodel.findByIdAndUpdate(
@@ -141,7 +141,7 @@ async function deletemanufactureHandler(req, res) {
     }
 
     // Delete blog from DB
-    await manufactures.findByIdAndDelete(_id);
+    await manufacturesmodel.findByIdAndDelete(_id);
 
     return successResponse(res, "manufacture images deleted");
   } catch (error) {
