@@ -2,7 +2,15 @@ import { Router } from "express";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
 import manufacturesmodel from "../../model/manufacturesmodel.js";
 import adminuploadmanufactureRouter from "./adminuploadmanufactureRouter.js";
+import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 
+const s3 = new S3Client({
+  region: process.env.AWS_REGION,
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  },
+});
 const adminmanufactureRouter = Router();
 
 adminmanufactureRouter.post("/", getallmanufactureHandler);
@@ -111,13 +119,31 @@ async function deletemanufactureHandler(req, res) {
   try {
     const { _id } = req.body;
     if (!_id) {
-      return errorResponse(res, 400, "some params are missing");
+      return errorResponse(res, 400, "Manufacture ID (_id) is required");
     }
-    const manufacture = await manufacturesmodel.findByIdAndDelete({ _id: _id });
-    if (!manufacture) {
-      return errorResponse(res, 404, "manufacture id not found");
+
+    // Find property before deletion (to access images)
+    const manufactures = await manufacturesmodel.findById(_id);
+    if (!manufactures) {
+      return errorResponse(res, 404, "manufactures not found");
     }
-    successResponse(res, "Success");
+
+    // Delete all images from S3
+    const s3Key = manufactures.image?.split(".amazonaws.com/")[1];
+
+    if (s3Key) {
+      await s3.send(
+        new DeleteObjectCommand({
+          Bucket: process.env.AWS_BUCKET_NAME,
+          Key: s3Key,
+        })
+      );
+    }
+
+    // Delete blog from DB
+    await manufactures.findByIdAndDelete(_id);
+
+    return successResponse(res, "manufacture images deleted");
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
@@ -126,6 +152,35 @@ async function deletemanufactureHandler(req, res) {
 
 async function deleteimagemanufactureHandler(req, res) {
   try {
+    const { _id } = req.body;
+    if (!_id) {
+      return errorResponse(res, 400, "Manufacture ID (_id) is required");
+    }
+
+    const manufactures = await manufacturesmodel.findById(_id);
+    if (!manufactures) {
+      return errorResponse(res, 404, "Blog not found");
+    }
+
+    const imageUrl = manufactures.image;
+    const s3Key = imageUrl?.split(".amazonaws.com/")[1];
+
+    if (s3Key) {
+      const deleteCommand = new DeleteObjectCommand({
+        Bucket: process.env.AWS_BUCKET_NAME,
+        Key: s3Key,
+      });
+      await s3.send(deleteCommand);
+    }
+
+    manufactures.image = ""; // Clear image reference from DB
+    await manufactures.save();
+
+    return successResponse(
+      res,
+      "Blog image deleted successfully",
+      manufactures
+    );
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
