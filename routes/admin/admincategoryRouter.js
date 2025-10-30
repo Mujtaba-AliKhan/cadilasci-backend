@@ -1,6 +1,16 @@
 import { Router } from "express";
 import categorymodel from "../../model/categorymodel.js";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
+import admincategoryuploadRouter from "./adminuploadcategoryRouter.js";
+import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
+
+const s3 = new S3Client({
+  region: process.env.AWS_REGION,
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  },
+});
 
 const admincategoryRouter = Router();
 
@@ -9,6 +19,7 @@ admincategoryRouter.post("/create", createcategoryHandler);
 admincategoryRouter.put("/update", updatecategoryHandler);
 admincategoryRouter.delete("/delete", deletecategoryHandler);
 admincategoryRouter.delete("/image/delete", deleteimagecategoryHandler);
+admincategoryRouter.use("/upload", admincategoryuploadRouter);
 
 export default admincategoryRouter;
 
@@ -86,6 +97,21 @@ async function createcategoryHandler(req, res) {
 
 async function updatecategoryHandler(req, res) {
   try {
+    const { _id, ...updatedData } = req.body;
+    const options = { new: true };
+    if (
+      !updatedData.categoryname ||
+      !updatedData.categoryslug ||
+      !updatedData.description
+    ) {
+      return errorResponse(res, 404, "Some params are missing");
+    }
+    const updated = await categorymodel.findByIdAndUpdate(
+      _id,
+      updatedData,
+      options
+    );
+    successResponse(res, "success", updated);
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
@@ -94,6 +120,33 @@ async function updatecategoryHandler(req, res) {
 
 async function deletecategoryHandler(req, res) {
   try {
+    const { _id } = req.body;
+    if (!_id) {
+      return errorResponse(res, 400, "category ID (_id) is required");
+    }
+
+    // Find property before deletion (to access images)
+    const category = await categorymodel.findById(_id);
+    if (!category) {
+      return errorResponse(res, 404, "category not found");
+    }
+
+    // Delete all images from S3
+    const s3Key = category.categoryimage?.split(".amazonaws.com/")[1];
+
+    if (s3Key) {
+      await s3.send(
+        new DeleteObjectCommand({
+          Bucket: process.env.AWS_BUCKET_NAME,
+          Key: s3Key,
+        })
+      );
+    }
+
+    // Delete category from DB
+    await categorymodel.findByIdAndDelete(_id);
+
+    return successResponse(res, "category and associated images deleted");
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
@@ -102,6 +155,35 @@ async function deletecategoryHandler(req, res) {
 
 async function deleteimagecategoryHandler(req, res) {
   try {
+    const { _id } = req.body;
+    if (!_id) {
+      return errorResponse(res, 400, "category ID (_id) is required");
+    }
+
+    const category = await categorymodel.findById(_id);
+    if (!category) {
+      return errorResponse(res, 404, "Category not found");
+    }
+
+    const imageUrl = category.categoryimage;
+    const s3Key = imageUrl?.split(".amazonaws.com/")[1];
+
+    if (s3Key) {
+      const deleteCommand = new DeleteObjectCommand({
+        Bucket: process.env.AWS_BUCKET_NAME,
+        Key: s3Key,
+      });
+      await s3.send(deleteCommand);
+    }
+
+    category.categoryimage = ""; // Clear image reference from DB
+    await category.save();
+
+    return successResponse(
+      res,
+      "category image deleted successfully",
+      category
+    );
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
