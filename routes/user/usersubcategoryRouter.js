@@ -1,12 +1,12 @@
 import { Router } from "express";
 import { successResponse, errorResponse } from "../../helper/serverResponse.js";
-import subcategorymodel from "../../model/subcategorymodel";
+import subcategorymodel from "../../model/subcategorymodel.js";
 
 const usersubcategoryRouter = Router();
 
 export default usersubcategoryRouter;
 
-usersubcategoryRouter.get("/subcategory/:categoryid", getallsubcategoryHandler);
+usersubcategoryRouter.get("/:categoryid", getallsubcategoryHandler);
 
 async function getallsubcategoryHandler(req, res) {
   try {
