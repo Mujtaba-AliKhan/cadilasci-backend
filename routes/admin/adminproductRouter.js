@@ -25,33 +25,51 @@ export default adminproductRouter;
 
 async function getallproductHandler(req, res) {
   try {
-    const { pageno = 0, filterBy = {}, sortby = {}, search = "" } = req.body;
+    const {
+      pageno = 0,
+      filterBy = {},
+      sortby = {},
+      search = "",
+      categoryid = "",
+      subcategoryid = "",
+    } = req.body;
     const limit = 10;
     const skip = pageno * limit;
 
     let query = {};
 
-    // Apply filters
-    if (filterBy) {
-      Object.keys(filterBy).forEach((key) => {
-        if (filterBy[key] !== undefined) {
-          query[key] = filterBy[key];
-        }
-      });
-    }
-
     // Apply search
     if (search.trim()) {
       const searchRegex = new RegExp(search.trim(), "i");
-      const searchFields = ["title", "description"];
-      const searchConditions = searchFields.map((field) => ({
-        [field]: { $regex: searchRegex },
-      }));
+      query.$or = [
+        { title: { $regex: searchRegex } },
+        { description: { $regex: searchRegex } },
+        { specification: { $regex: searchRegex } },
+      ];
 
-      query = { $and: [{ $or: searchConditions }] };
+      if (mongoose.Types.ObjectId.isValid(search.trim())) {
+        query.$or.push({ _id: new mongoose.Types.ObjectId(search.trim()) });
+      }
     }
 
-    // Apply sorting
+    if (categoryid) {
+      query.categoryid = categoryid;
+    }
+
+    // Apply subcategory filter if provided
+    if (subcategoryid) {
+      query.subcategoryid = subcategoryid;
+    }
+
+    // Apply filters
+    if (filterBy && Object.keys(filterBy).length > 0) {
+      query = {
+        ...query,
+        ...filterBy,
+      };
+    }
+
+    // Sorting logic
     const sortBy =
       Object.keys(sortby).length !== 0
         ? Object.keys(sortby).reduce((acc, key) => {
@@ -60,17 +78,22 @@ async function getallproductHandler(req, res) {
           }, {})
         : { createdAt: -1 };
 
+    // Fetch paginated article
+    const product = await productmodel
+      .find(query)
+      .populate("categoryid", "categoryname  _id")
+      .populate("subcategoryid", "subcategoryname  _id")
+      .sort(sortBy)
+      .skip(skip)
+      .limit(limit);
+
     const totalCount = await productmodel.countDocuments(query);
     const totalPages = Math.ceil(totalCount / limit);
 
-    const products = await productmodel
-      .find(query)
-      .sort(sortBy)
-      .skip(skip)
-      .limit(limit)
-      .populate("categoryid subcategoryid"); // Optional: auto-fetch category/subcategory details
-
-    successResponse(res, "Success", { products, totalPages });
+    successResponse(res, "successfully", {
+      product,
+      totalPages,
+    });
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
@@ -84,12 +107,19 @@ async function createproductHandler(req, res) {
       return errorResponse(res, 400, "some params are missing");
     }
 
-    const product = await productmodel.create({
+    const params = {
       categoryid,
       subcategoryid,
       title,
       description,
-    });
+    };
+    const product = await articlemodel.create(params);
+
+    await productmodel.populate("categoryid", "categoryname description _id");
+    (await productmodel.populate(
+      "subcategoryid",
+      "subcategoryname description _id"
+    )) || " ";
 
     successResponse(res, "Product created successfully", product);
   } catch (error) {
@@ -101,6 +131,15 @@ async function createproductHandler(req, res) {
 async function updateproductHandler(req, res) {
   try {
     const { _id, ...updatedData } = req.body;
+    if (!_id) {
+      return errorResponse(res, 400, "Product (_id) is required");
+    }
+
+    const existingproduct = await productmodel.findById(_id);
+    if (!existingproduct) {
+      return errorResponse(res, 404, "product is not exist");
+    }
+
     const options = { new: true };
 
     if (
@@ -117,8 +156,10 @@ async function updateproductHandler(req, res) {
       updatedData,
       options
     );
+    await productmodel.populate("categoryid", "name description _id");
+    await productmodel.populate("subcategoryid", "name description _id");
 
-    successResponse(res, "Product updated successfully", updated);
+    successResponse(res, "successfully updated", productmodel);
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");

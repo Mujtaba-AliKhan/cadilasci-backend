@@ -9,10 +9,6 @@ const subcategorySchema = new Schema(
     subcategoryname: String,
     subcategoryslug: String,
     description: String,
-    subcategoryimage: {
-      type: String,
-      default: "",
-    },
   },
   { timestamps: true, versionKey: false }
 );

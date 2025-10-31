@@ -1,25 +1,13 @@
 import { Router } from "express";
 import subcategorymodel from "../../model/subcategorymodel.js";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
-import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
-import adminsubcategoryuploadRouter from "./adminuploadsubcategoryRouter.js";
-
-const s3 = new S3Client({
-  region: process.env.AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  },
-});
 
 const adminsubcategoryRouter = Router();
 
-adminsubcategoryRouter.post("/", getallsubcategoryHandler);
+adminsubcategoryRouter.get("/", getallsubcategoryHandler);
 adminsubcategoryRouter.post("/create", createsubcategoryHandler);
 adminsubcategoryRouter.put("/update", updatesubcategoryHandler);
 adminsubcategoryRouter.delete("/delete", deletesubcategoryHandler);
-adminsubcategoryRouter.delete("/image/delete", deleteimagesubcategoryHandler);
-adminsubcategoryRouter.use("/upload", adminsubcategoryuploadRouter);
 
 export default adminsubcategoryRouter;
 
@@ -124,43 +112,6 @@ async function deletesubcategoryHandler(req, res) {
     await subcategorymodel.findByIdAndDelete(_id);
 
     return successResponse(res, "subcategory and associated images deleted");
-  } catch (error) {
-    console.log("error", error);
-    errorResponse(res, 500, "internal server error");
-  }
-}
-
-async function deleteimagesubcategoryHandler(req, res) {
-  try {
-    const { _id } = req.body;
-    if (!_id) {
-      return errorResponse(res, 400, "subcategory ID (_id) is required");
-    }
-
-    const subcategory = await subcategorymodel.findById(_id);
-    if (!subcategory) {
-      return errorResponse(res, 404, "subcategory not found");
-    }
-
-    const imageUrl = subcategory.subcategoryimage;
-    const s3Key = imageUrl?.split(".amazonaws.com/")[1];
-
-    if (s3Key) {
-      const deleteCommand = new DeleteObjectCommand({
-        Bucket: process.env.AWS_BUCKET_NAME,
-        Key: s3Key,
-      });
-      await s3.send(deleteCommand);
-    }
-
-    subcategory.subcategoryimage = ""; // Clear image reference from DB
-    await subcategory.save();
-
-    return successResponse(
-      res,
-      "subcategory image deleted successfully",
-      subcategory
-    );
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");

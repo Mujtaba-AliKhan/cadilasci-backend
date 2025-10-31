@@ -4,11 +4,6 @@ const categorySchema = new Schema(
   {
     categoryname: String,
     categoryslug: String,
-    description: String,
-    categoryimage: {
-      type: String,
-      default: "",
-    },
   },
   { timestamps: true, versionKey: false }
 );
