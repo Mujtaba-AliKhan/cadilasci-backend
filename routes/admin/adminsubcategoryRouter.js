@@ -1,8 +1,8 @@
 import { Router } from "express";
-import categorymodel from "../../model/categorymodel.js";
+import subcategorymodel from "../../model/subcategorymodel.js";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
-import admincategoryuploadRouter from "./adminuploadcategoryRouter.js";
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import adminsubcategoryuploadRouter from "./adminuploadsubcategoryRouter.js";
 
 const s3 = new S3Client({
   region: process.env.AWS_REGION,
@@ -12,18 +12,18 @@ const s3 = new S3Client({
   },
 });
 
-const admincategoryRouter = Router();
+const adminsubcategoryRouter = Router();
 
-admincategoryRouter.post("/", getallcategoryHandler);
-admincategoryRouter.post("/create", createcategoryHandler);
-admincategoryRouter.put("/update", updatecategoryHandler);
-admincategoryRouter.delete("/delete", deletecategoryHandler);
-admincategoryRouter.delete("/image/delete", deleteimagecategoryHandler);
-admincategoryRouter.use("/upload", admincategoryuploadRouter);
+adminsubcategoryRouter.post("/", getallsubcategoryHandler);
+adminsubcategoryRouter.post("/create", createsubcategoryHandler);
+adminsubcategoryRouter.put("/update", updatesubcategoryHandler);
+adminsubcategoryRouter.delete("/delete", deletesubcategoryHandler);
+adminsubcategoryRouter.delete("/image/delete", deleteimagesubcategoryHandler);
+adminsubcategoryRouter.use("/upload", adminsubcategoryuploadRouter);
 
-export default admincategoryRouter;
+export default adminsubcategoryRouter;
 
-async function getallcategoryHandler(req, res) {
+async function getallsubcategoryHandler(req, res) {
   try {
     const { pageno = 0, filterBy = {}, sortby = {}, search = "" } = req.body;
     const limit = 10;
@@ -43,7 +43,7 @@ async function getallcategoryHandler(req, res) {
     // Apply search
     if (search.trim()) {
       const searchRegex = new RegExp(search.trim(), "i");
-      const searchFields = ["categoryname", "categoryslug"]; // Adjust based on job schema fields
+      const searchFields = ["subcategoryname", "subcategoryslug"];
       const searchConditions = searchFields.map((field) => ({
         [field]: { $regex: searchRegex },
       }));
@@ -60,53 +60,53 @@ async function getallcategoryHandler(req, res) {
             acc[key] = sortby[key] === "asc" ? 1 : -1;
             return acc;
           }, {})
-        : { createdAt: -1 }; // Default sorting by most recent jobs
+        : { createdAt: -1 };
 
     // Fetch total count for pagination
-    const totalCount = await categorymodel.countDocuments(query);
+    const totalCount = await subcategorymodel.countDocuments(query);
     const totalPages = Math.ceil(totalCount / limit);
 
-    // Fetch paginated jobs
-    const category = await categorymodel
+    // Fetch paginated subcategories
+    const subcategory = await subcategorymodel
       .find(query)
       .sort(sortBy)
       .skip(skip)
       .limit(limit);
 
-    successResponse(res, "Success", { category, totalPages });
+    successResponse(res, "Success", { subcategory, totalPages });
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
   }
 }
 
-async function createcategoryHandler(req, res) {
+async function createsubcategoryHandler(req, res) {
   try {
-    const { categoryname, categoryslug, description } = req.body;
-    if (!categoryname || !categoryslug || !description) {
+    const { subcategoryname, subcategoryslug, description } = req.body;
+    if (!subcategoryname || !subcategoryslug || !description) {
       return errorResponse(res, 400, "some params are missing");
     }
-    const params = { categoryname, categoryslug, description };
-    const category = await categorymodel.create(params);
-    successResponse(res, "category created successfully", category);
+    const params = { subcategoryname, subcategoryslug, description };
+    const subcategory = await subcategorymodel.create(params);
+    successResponse(res, "subcategory created successfully", subcategory);
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
   }
 }
 
-async function updatecategoryHandler(req, res) {
+async function updatesubcategoryHandler(req, res) {
   try {
     const { _id, ...updatedData } = req.body;
     const options = { new: true };
     if (
-      !updatedData.categoryname ||
-      !updatedData.categoryslug ||
+      !updatedData.subcategoryname ||
+      !updatedData.subcategoryslug ||
       !updatedData.description
     ) {
       return errorResponse(res, 404, "Some params are missing");
     }
-    const updated = await categorymodel.findByIdAndUpdate(
+    const updated = await subcategorymodel.findByIdAndUpdate(
       _id,
       updatedData,
       options
@@ -118,21 +118,21 @@ async function updatecategoryHandler(req, res) {
   }
 }
 
-async function deletecategoryHandler(req, res) {
+async function deletesubcategoryHandler(req, res) {
   try {
     const { _id } = req.body;
     if (!_id) {
-      return errorResponse(res, 400, "category ID (_id) is required");
+      return errorResponse(res, 400, "subcategory ID (_id) is required");
     }
 
     // Find property before deletion (to access images)
-    const category = await categorymodel.findById(_id);
-    if (!category) {
-      return errorResponse(res, 404, "category not found");
+    const subcategory = await subcategorymodel.findById(_id);
+    if (!subcategory) {
+      return errorResponse(res, 404, "subcategory not found");
     }
 
     // Delete all images from S3
-    const s3Key = category.categoryimage?.split(".amazonaws.com/")[1];
+    const s3Key = subcategory.subcategoryimage?.split(".amazonaws.com/")[1];
 
     if (s3Key) {
       await s3.send(
@@ -143,29 +143,29 @@ async function deletecategoryHandler(req, res) {
       );
     }
 
-    // Delete category from DB
-    await categorymodel.findByIdAndDelete(_id);
+    // Delete subcategory from DB
+    await subcategorymodel.findByIdAndDelete(_id);
 
-    return successResponse(res, "category and associated images deleted");
+    return successResponse(res, "subcategory and associated images deleted");
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
   }
 }
 
-async function deleteimagecategoryHandler(req, res) {
+async function deleteimagesubcategoryHandler(req, res) {
   try {
     const { _id } = req.body;
     if (!_id) {
-      return errorResponse(res, 400, "category ID (_id) is required");
+      return errorResponse(res, 400, "subcategory ID (_id) is required");
     }
 
-    const category = await categorymodel.findById(_id);
-    if (!category) {
-      return errorResponse(res, 404, "Category not found");
+    const subcategory = await subcategorymodel.findById(_id);
+    if (!subcategory) {
+      return errorResponse(res, 404, "subcategory not found");
     }
 
-    const imageUrl = category.categoryimage;
+    const imageUrl = subcategory.subcategoryimage;
     const s3Key = imageUrl?.split(".amazonaws.com/")[1];
 
     if (s3Key) {
@@ -176,13 +176,13 @@ async function deleteimagecategoryHandler(req, res) {
       await s3.send(deleteCommand);
     }
 
-    category.categoryimage = ""; // Clear image reference from DB
-    await category.save();
+    subcategory.subcategoryimage = ""; // Clear image reference from DB
+    await subcategory.save();
 
     return successResponse(
       res,
-      "category image deleted successfully",
-      category
+      "subcategory image deleted successfully",
+      subcategory
     );
   } catch (error) {
     console.log("error", error);
