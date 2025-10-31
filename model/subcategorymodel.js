@@ -2,6 +2,10 @@ import { Schema, model } from "mongoose";
 
 const subcategorySchema = new Schema(
   {
+    categoryid: {
+      type: Schema.Types.ObjectId,
+      ref: "category",
+    },
     subcategoryname: String,
     subcategoryslug: String,
     description: String,

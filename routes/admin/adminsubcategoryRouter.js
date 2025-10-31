@@ -25,55 +25,11 @@ export default adminsubcategoryRouter;
 
 async function getallsubcategoryHandler(req, res) {
   try {
-    const { pageno = 0, filterBy = {}, sortby = {}, search = "" } = req.body;
-    const limit = 10;
-    const skip = pageno * limit;
-
-    let query = {};
-
-    // Apply filters
-    if (filterBy) {
-      Object.keys(filterBy).forEach((key) => {
-        if (filterBy[key] !== undefined) {
-          query[key] = filterBy[key];
-        }
-      });
-    }
-
-    // Apply search
-    if (search.trim()) {
-      const searchRegex = new RegExp(search.trim(), "i");
-      const searchFields = ["subcategoryname", "subcategoryslug"];
-      const searchConditions = searchFields.map((field) => ({
-        [field]: { $regex: searchRegex },
-      }));
-
-      query = {
-        $and: [{ $or: searchConditions }],
-      };
-    }
-
-    // Apply sorting
-    const sortBy =
-      Object.keys(sortby).length !== 0
-        ? Object.keys(sortby).reduce((acc, key) => {
-            acc[key] = sortby[key] === "asc" ? 1 : -1;
-            return acc;
-          }, {})
-        : { createdAt: -1 };
-
-    // Fetch total count for pagination
-    const totalCount = await subcategorymodel.countDocuments(query);
-    const totalPages = Math.ceil(totalCount / limit);
-
-    // Fetch paginated subcategories
-    const subcategory = await subcategorymodel
-      .find(query)
-      .sort(sortBy)
-      .skip(skip)
-      .limit(limit);
-
-    successResponse(res, "Success", { subcategory, totalPages });
+    const subcategories = await subcategorymodel
+      .find({})
+      .populate("categoryid", "categoryname")
+      .sort({ createdAt: -1 }); // show category info
+    successResponse(res, "success", subcategories);
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
@@ -82,12 +38,32 @@ async function getallsubcategoryHandler(req, res) {
 
 async function createsubcategoryHandler(req, res) {
   try {
-    const { subcategoryname, subcategoryslug, description } = req.body;
-    if (!subcategoryname || !subcategoryslug || !description) {
+    const { subcategoryname, categoryid, subcategoryslug, description } =
+      req.body;
+    if (!subcategoryname || !categoryid || !subcategoryslug) {
       return errorResponse(res, 400, "some params are missing");
     }
-    const params = { subcategoryname, subcategoryslug, description };
+
+    const exists = await subcategorymodel.findOne({
+      subcategoryname,
+      categoryid,
+    });
+    if (exists) {
+      return errorResponse(
+        res,
+        404,
+        "Subcategory already exists in this category"
+      );
+    }
+
+    const params = {
+      subcategoryname,
+      categoryid,
+      subcategoryslug,
+      description,
+    };
     const subcategory = await subcategorymodel.create(params);
+
     successResponse(res, "subcategory created successfully", subcategory);
   } catch (error) {
     console.log("error", error);
@@ -100,6 +76,7 @@ async function updatesubcategoryHandler(req, res) {
     const { _id, ...updatedData } = req.body;
     const options = { new: true };
     if (
+      !updatedData.categoryid ||
       !updatedData.subcategoryname ||
       !updatedData.subcategoryslug ||
       !updatedData.description

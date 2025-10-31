@@ -41,4 +41,3 @@ productSchema.pre("findOneAndUpdate", function (next) {
 
 const productmodel = model("product", productSchema);
 export default productmodel;
-s;

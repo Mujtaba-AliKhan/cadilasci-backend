@@ -2,6 +2,7 @@ import { Router } from "express";
 import productmodel from "../../model/productmodel.js";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import adminproductuploadRouter from "./adminuploadproductRouter.js";
 
 const s3 = new S3Client({
   region: process.env.AWS_REGION,
@@ -13,16 +14,14 @@ const s3 = new S3Client({
 
 const adminproductRouter = Router();
 
-// Routes
 adminproductRouter.post("/", getallproductHandler);
 adminproductRouter.post("/create", createproductHandler);
 adminproductRouter.put("/update", updateproductHandler);
 adminproductRouter.delete("/delete", deleteproductHandler);
 adminproductRouter.delete("/image/delete", deleteproductimageHandler);
+adminproductRouter.use("/upload", adminproductuploadRouter);
 
 export default adminproductRouter;
-
-// ================== HANDLERS ================== //
 
 async function getallproductHandler(req, res) {
   try {
