@@ -13,7 +13,7 @@ const productSchema = new Schema(
     title: String,
     description: String,
     specification: String,
-    image: {
+    productimage: {
       type: String,
       default: "",
     },
