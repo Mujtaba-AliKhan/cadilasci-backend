@@ -87,31 +87,16 @@ async function deletesubcategoryHandler(req, res) {
   try {
     const { _id } = req.body;
     if (!_id) {
-      return errorResponse(res, 400, "subcategory ID (_id) is required");
+      return errorResponse(res, 400, "subcategory _id is required");
     }
 
-    // Find property before deletion (to access images)
     const subcategory = await subcategorymodel.findById(_id);
     if (!subcategory) {
       return errorResponse(res, 404, "subcategory not found");
     }
 
-    // Delete all images from S3
-    const s3Key = subcategory.subcategoryimage?.split(".amazonaws.com/")[1];
-
-    if (s3Key) {
-      await s3.send(
-        new DeleteObjectCommand({
-          Bucket: process.env.AWS_BUCKET_NAME,
-          Key: s3Key,
-        })
-      );
-    }
-
-    // Delete subcategory from DB
-    await subcategorymodel.findByIdAndDelete(_id);
-
-    return successResponse(res, "subcategory and associated images deleted");
+    await subcategorymodel.findByIdAndDelete({ _id });
+    successResponse(res, "subcategory deleted successfully");
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");

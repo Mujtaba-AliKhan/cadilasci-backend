@@ -107,21 +107,29 @@ async function createproductHandler(req, res) {
       return errorResponse(res, 400, "some params are missing");
     }
 
-    const params = {
+    // Step 1: Create product
+    const product = await productmodel.create({
       categoryid,
       subcategoryid,
       title,
       description,
-    };
-    const product = await articlemodel.create(params);
+    });
 
-    await productmodel.populate("categoryid", "categoryname description _id");
-    (await productmodel.populate(
-      "subcategoryid",
-      "subcategoryname description _id"
-    )) || " ";
+    // Step 2: Populate category and subcategory data
+    const populatedProduct = await product.populate([
+      { path: "categoryid", select: "categoryname categoryslug" },
+      {
+        path: "subcategoryid",
+        select: "subcategoryname description subcategoryslug",
+      },
+    ]);
 
-    successResponse(res, "Product created successfully", product);
+    // Step 3: Send response
+    return successResponse(
+      res,
+      "Product created successfully",
+      populatedProduct
+    );
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
