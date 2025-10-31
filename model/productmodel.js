@@ -1,7 +1,25 @@
-import { constants } from "crypto";
 import { Schema, model } from "mongoose";
 
-const productSchema = new Schema({}, { timestamps: true, versionKey: false });
+const productSchema = new Schema(
+  {
+    categoryid: {
+      type: Schema.Types.ObjectId,
+      ref: "category",
+    },
+    subcategoryid: {
+      type: Schema.Types.ObjectId,
+      ref: "subcategory",
+    },
+    title: String,
+    description: String,
+    specification: String,
+    image: {
+      type: String,
+      default: "",
+    },
+  },
+  { timestamps: true, versionKey: false }
+);
 
 function currentLocalTimePlusOffset() {
   const now = new Date();
