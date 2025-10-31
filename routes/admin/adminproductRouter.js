@@ -106,8 +106,16 @@ async function createproductHandler(req, res) {
     if (!categoryid || !subcategoryid || !title || !description) {
       return errorResponse(res, 400, "some params are missing");
     }
+    const category = await categorymodel.findById(categoryid);
+    if (!category) {
+      return errorResponse(res, 404, "Category not found");
+    }
 
-    // Step 1: Create product
+    // Check if subcategory exists
+    const subcategory = await subcategorymodel.findById(subcategoryid);
+    if (!subcategory) {
+      return errorResponse(res, 404, "Subcategory not found");
+    }
     const product = await productmodel.create({
       categoryid,
       subcategoryid,
@@ -115,21 +123,13 @@ async function createproductHandler(req, res) {
       description,
     });
 
-    // Step 2: Populate category and subcategory data
-    const populatedProduct = await product.populate([
-      { path: "categoryid", select: "categoryname categoryslug" },
-      {
-        path: "subcategoryid",
-        select: "subcategoryname description subcategoryslug",
-      },
-    ]);
-
-    // Step 3: Send response
-    return successResponse(
-      res,
-      "Product created successfully",
-      populatedProduct
+    await product.populate("categoryid", "categoryname categoryslug _id");
+    await product.populate(
+      "subcategoryid",
+      "subcategoryname subcategoryslug description _id"
     );
+
+    return successResponse(res, "Product created successfully", product);
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
@@ -164,8 +164,14 @@ async function updateproductHandler(req, res) {
       updatedData,
       options
     );
-    await productmodel.populate("categoryid", "name description _id");
-    await productmodel.populate("subcategoryid", "name description _id");
+    await productmodel.populate(
+      "categoryid",
+      "categoryname categoryslug description _id"
+    );
+    await productmodel.populate(
+      "subcategoryid",
+      "subcategoryname subcategoryslug description _id"
+    );
 
     successResponse(res, "successfully updated", productmodel);
   } catch (error) {
