@@ -4,6 +4,8 @@ import adminmanufactureRouter from "./adminmanufactureRouter.js";
 import admincategoryRouter from "./admincategoryRouter.js";
 import adminsubcategoryRouter from "./adminsubcategoryRouter.js";
 import adminproductRouter from "./adminproductRouter.js";
+import admintermsandconditionRouter from "./admintermandconditionRouter.js";
+import adminprivacypolicyRouter from "./adminprivacypolicyRouter.js";
 
 const adminRouter = Router();
 
@@ -12,4 +14,7 @@ adminRouter.use("/manufacture", adminmanufactureRouter);
 adminRouter.use("/category", admincategoryRouter);
 adminRouter.use("/subcategory", adminsubcategoryRouter);
 adminRouter.use("/product", adminproductRouter);
+adminRouter.use("/termandcondition", admintermsandconditionRouter);
+adminRouter.use("/privacypolicy", adminprivacypolicyRouter);
 export default adminRouter;
+s;
