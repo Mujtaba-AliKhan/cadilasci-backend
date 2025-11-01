@@ -3,6 +3,8 @@ import productmodel from "../../model/productmodel.js";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
 import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import adminproductuploadRouter from "./adminuploadproductRouter.js";
+import categorymodel from "../../model/categorymodel.js";
+import subcategorymodel from "../../model/subcategorymodel.js";
 
 const s3 = new S3Client({
   region: process.env.AWS_REGION,
@@ -106,6 +108,7 @@ async function createproductHandler(req, res) {
     if (!categoryid || !subcategoryid || !title || !description) {
       return errorResponse(res, 400, "some params are missing");
     }
+
     const category = await categorymodel.findById(categoryid);
     if (!category) {
       return errorResponse(res, 404, "Category not found");
@@ -141,11 +144,6 @@ async function updateproductHandler(req, res) {
     const { _id, ...updatedData } = req.body;
     if (!_id) {
       return errorResponse(res, 400, "Product (_id) is required");
-    }
-
-    const existingproduct = await productmodel.findById(_id);
-    if (!existingproduct) {
-      return errorResponse(res, 404, "product is not exist");
     }
 
     const options = { new: true };
