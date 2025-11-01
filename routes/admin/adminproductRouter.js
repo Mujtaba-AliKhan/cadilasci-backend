@@ -171,7 +171,7 @@ async function updateproductHandler(req, res) {
       "subcategoryname subcategoryslug description _id"
     );
 
-    successResponse(res, "successfully updated", productmodel);
+    successResponse(res, "successfully updated", updated);
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
