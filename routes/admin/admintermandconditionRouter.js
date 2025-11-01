@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { errorResponse, successResponse } from "../../helper/serverResponse.js";
-import termandconditionmodel from "../../model/termsandconditionmodel.js";
+import termandconditionmodel from "../../model/termandconditionmodel.js";
 import mongoose from "mongoose";
 
 const admintermsandconditionRouter = Router();

@@ -17,4 +17,3 @@ adminRouter.use("/product", adminproductRouter);
 adminRouter.use("/termandcondition", admintermsandconditionRouter);
 adminRouter.use("/privacypolicy", adminprivacypolicyRouter);
 export default adminRouter;
-s;
