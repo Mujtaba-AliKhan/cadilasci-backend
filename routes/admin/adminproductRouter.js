@@ -129,11 +129,8 @@ async function createproductHandler(req, res) {
       description,
     });
 
-    await product.populate("categoryid", "categoryname categoryslug _id");
-    await product.populate(
-      "subcategoryid",
-      "subcategoryname subcategoryslug description _id"
-    );
+    await product.populate("categoryid", "categoryname  _id");
+    await product.populate("subcategoryid", "subcategoryname   _id");
 
     return successResponse(res, "Product created successfully", product);
   } catch (error) {
