@@ -84,10 +84,7 @@ async function getallproductHandler(req, res) {
     const product = await productmodel
       .find(query)
       .populate("categoryid", "categoryname categoryslug  _id")
-      .populate(
-        "subcategoryid",
-        "subcategoryname subcategoryslug description  _id"
-      )
+      .populate("subcategoryid", "subcategoryname subcategoryslug  _id")
       .sort(sortBy)
       .skip(skip)
       .limit(limit);
