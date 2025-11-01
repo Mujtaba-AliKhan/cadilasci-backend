@@ -83,8 +83,11 @@ async function getallproductHandler(req, res) {
     // Fetch paginated article
     const product = await productmodel
       .find(query)
-      .populate("categoryid", "categoryname  _id")
-      .populate("subcategoryid", "subcategoryname  _id")
+      .populate("categoryid", "categoryname categoryslug  _id")
+      .populate(
+        "subcategoryid",
+        "subcategoryname subcategoryslug description  _id"
+      )
       .sort(sortBy)
       .skip(skip)
       .limit(limit);
@@ -157,21 +160,19 @@ async function updateproductHandler(req, res) {
       return errorResponse(res, 400, "Some params are missing");
     }
 
-    const updated = await productmodel.findByIdAndUpdate(
-      _id,
-      updatedData,
-      options
-    );
-    await productmodel.populate(
-      "categoryid",
-      "categoryname categoryslug description _id"
-    );
-    await productmodel.populate(
-      "subcategoryid",
-      "subcategoryname subcategoryslug description _id"
-    );
+    const updated = await productmodel
+      .findByIdAndUpdate(_id, updatedData, { new: true })
+      .populate("categoryid", "categoryname categoryslug _id")
+      .populate(
+        "subcategoryid",
+        "subcategoryname subcategoryslug description _id"
+      );
 
-    successResponse(res, "successfully updated", updated);
+    if (!updated) {
+      return errorResponse(res, 404, "Product not found");
+    }
+
+    return successResponse(res, "successfully updated", updated);
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");
