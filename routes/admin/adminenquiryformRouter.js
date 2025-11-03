@@ -13,6 +13,11 @@ export default adminenquiryformRouter;
 
 async function getallenquiryformaHandler(req, res) {
   try {
+    const { pageno = 0, filterBy = {}, sortby = {}, search = "" } = req.body;
+    const limit = 10;
+    const skip = pageno * limit;
+
+    let query = {};
   } catch (error) {
     console.log("error", error);
     errorResponse(res, 500, "internal server error");

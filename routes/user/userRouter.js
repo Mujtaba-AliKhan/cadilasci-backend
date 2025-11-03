@@ -6,6 +6,7 @@ import usersubcategoryRouter from "./usersubcategoryRouter.js";
 import userproductRouter from "./userproductRouter.js";
 import usertermandconditionRouter from "./usertermandconditionmodel.js";
 import userprivacypolicyRouter from "./userprivacyRouter.js";
+import userenquiryformRouter from "./userenquiryformRouter.js";
 
 const userRouter = Router();
 
@@ -16,5 +17,6 @@ userRouter.use("/subcategory", usersubcategoryRouter);
 userRouter.use("/product", userproductRouter);
 userRouter.use("/termandcondition", usertermandconditionRouter);
 userRouter.use("/privacypolicy", userprivacypolicyRouter);
+userRouter.use("/enquiryform", userenquiryformRouter);
 
 export default userRouter;
