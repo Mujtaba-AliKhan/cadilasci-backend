@@ -86,8 +86,8 @@ async function singleproductHandler(req, res) {
     // Fetch article with relations
     const product = await productmodel
       .findById(id)
-      .populate("categoryid", "categoryname categoryslug ")
-      .populate("subcategoryid", "subcategoryname subcategoryslug");
+      .populate("categoryid", "categoryname ")
+      .populate("subcategoryid", "subcategoryname ");
 
     if (!product) {
       return errorResponse(res, 404, "Product not found");
