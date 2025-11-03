@@ -6,6 +6,7 @@ import adminsubcategoryRouter from "./adminsubcategoryRouter.js";
 import adminproductRouter from "./adminproductRouter.js";
 import admintermsandconditionRouter from "./admintermandconditionRouter.js";
 import adminprivacypolicyRouter from "./adminprivacypolicyRouter.js";
+import adminenquiryformRouter from "./adminenquiryformRouter.js";
 
 const adminRouter = Router();
 
@@ -16,4 +17,5 @@ adminRouter.use("/subcategory", adminsubcategoryRouter);
 adminRouter.use("/product", adminproductRouter);
 adminRouter.use("/termandcondition", admintermsandconditionRouter);
 adminRouter.use("/privacypolicy", adminprivacypolicyRouter);
+adminRouter.use("/enguiryform", adminenquiryformRouter);
 export default adminRouter;
