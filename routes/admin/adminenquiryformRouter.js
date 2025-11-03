@@ -5,7 +5,6 @@ import enquiryformmodel from "../../model/enquiryformmodel.js";
 const adminenquiryformRouter = Router();
 
 adminenquiryformRouter.post("/", getallenquiryformaHandler);
-
 adminenquiryformRouter.delete("/delete", deleteenquiryformaHandler);
 
 export default adminenquiryformRouter;
@@ -67,6 +66,7 @@ async function getallenquiryformaHandler(req, res) {
           name: 1,
           email: 1,
           message: 1,
+          mobile: 1,
           createdAt: 1,
           updatedAt: 1,
           "product._id": 1,
@@ -81,14 +81,6 @@ async function getallenquiryformaHandler(req, res) {
     successResponse(res, "Success", { enquireform, totalPages });
   } catch (error) {
     console.error("error", error);
-    errorResponse(res, 500, "internal server error");
-  }
-}
-
-async function updateenquiryformaHandler(req, res) {
-  try {
-  } catch (error) {
-    console.log("error", error);
     errorResponse(res, 500, "internal server error");
   }
 }
