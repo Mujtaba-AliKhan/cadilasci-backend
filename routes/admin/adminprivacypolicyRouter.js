@@ -1,6 +1,7 @@
 import { Router } from "express";
 import privacypolicymodel from "../../model/privacypolicymodel.js";
 import { successResponse, errorResponse } from "../../helper/serverResponse.js";
+import mongoose from "mongoose";
 
 const adminprivacypolicyRouter = Router();
 

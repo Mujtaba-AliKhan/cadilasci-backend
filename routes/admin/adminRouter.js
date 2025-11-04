@@ -15,7 +15,7 @@ adminRouter.use("/manufacture", adminmanufactureRouter);
 adminRouter.use("/category", admincategoryRouter);
 adminRouter.use("/subcategory", adminsubcategoryRouter);
 adminRouter.use("/product", adminproductRouter);
-adminRouter.use("/termandcondition", admintermsandconditionRouter);
+adminRouter.use("/termsandcondition", admintermsandconditionRouter);
 adminRouter.use("/privacypolicy", adminprivacypolicyRouter);
 adminRouter.use("/enquiryform", adminenquiryformRouter);
 export default adminRouter;
