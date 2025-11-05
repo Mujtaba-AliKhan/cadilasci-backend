@@ -7,6 +7,7 @@ import userproductRouter from "./userproductRouter.js";
 import usertermandconditionRouter from "./usertermandconditionmodel.js";
 import userprivacypolicyRouter from "./userprivacyRouter.js";
 import userenquiryformRouter from "./userenquiryformRouter.js";
+import userblogRouter from "./userblogRouter.js";
 
 const userRouter = Router();
 
@@ -18,5 +19,6 @@ userRouter.use("/product", userproductRouter);
 userRouter.use("/termandcondition", usertermandconditionRouter);
 userRouter.use("/privacypolicy", userprivacypolicyRouter);
 userRouter.use("/enquiryform", userenquiryformRouter);
+userRouter.use("/blog", userblogRouter);
 
 export default userRouter;
