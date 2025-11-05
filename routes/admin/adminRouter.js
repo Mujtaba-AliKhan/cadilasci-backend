@@ -19,5 +19,5 @@ adminRouter.use("/product", adminproductRouter);
 adminRouter.use("/termsandcondition", admintermsandconditionRouter);
 adminRouter.use("/privacypolicy", adminprivacypolicyRouter);
 adminRouter.use("/enquiryform", adminenquiryformRouter);
-adminRouter.use("/blog", adminblogRouter);
+adminRouter.use("/blogs", adminblogRouter);
 export default adminRouter;
