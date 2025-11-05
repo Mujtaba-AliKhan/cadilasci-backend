@@ -51,6 +51,7 @@ async function getallenquiryformaHandler(req, res) {
     // Aggregation pipeline
     const enquireform = await enquiryformmodel.aggregate([
       { $match: matchQuery },
+
       {
         $lookup: {
           from: "products",
@@ -60,6 +61,27 @@ async function getallenquiryformaHandler(req, res) {
         },
       },
       { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
+
+      {
+        $lookup: {
+          from: "categories",
+          localField: "product.categoryid", // categoryid in product
+          foreignField: "_id",
+          as: "category",
+        },
+      },
+      { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+
+      {
+        $lookup: {
+          from: "subcategories",
+          localField: "product.subcategoryid", // subcategoryid in product
+          foreignField: "_id",
+          as: "subcategory",
+        },
+      },
+      { $unwind: { path: "$subcategory", preserveNullAndEmptyArrays: true } },
+
       {
         $project: {
           _id: 1,
@@ -70,9 +92,12 @@ async function getallenquiryformaHandler(req, res) {
           createdAt: 1,
           updatedAt: 1,
           "product._id": 1,
-          "product.title": 1, // only product title
+          "product.title": 1,
+          "category.categoryname": 1,
+          "subcategory.subcategoryname": 1,
         },
       },
+
       { $sort: sortBy },
       { $skip: skip },
       { $limit: limit },

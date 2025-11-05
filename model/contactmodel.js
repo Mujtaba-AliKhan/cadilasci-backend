@@ -2,8 +2,7 @@ import { Schema, model } from "mongoose";
 
 const contactSchema = new Schema(
   {
-    firstname: String,
-    lastname: String,
+    fullname: String,
     email: String,
     message: String,
     country: String,

@@ -31,7 +31,7 @@ async function getallcontactHandler(req, res) {
     // Apply search
     if (search.trim()) {
       const searchRegex = new RegExp(search.trim(), "i");
-      const searchFields = ["firstname", "lastname", "email", "message"]; // Adjust based on job schema fields
+      const searchFields = ["fullname", "email", "message"]; // Adjust based on job schema fields
       const searchConditions = searchFields.map((field) => ({
         [field]: { $regex: searchRegex },
       }));
