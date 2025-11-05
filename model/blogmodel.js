@@ -28,10 +28,6 @@ const blogSchema = new Schema(
         description: String,
       },
     ],
-    author: {
-      type: String,
-      default: "Dr. Khizer Junaidy",
-    },
     published: {
       type: Boolean,
       default: false,
