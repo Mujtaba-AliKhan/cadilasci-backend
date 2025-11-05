@@ -7,6 +7,7 @@ import admintermsandconditionRouter from "./admintermandconditionRouter.js";
 import adminprivacypolicyRouter from "./adminprivacypolicyRouter.js";
 import adminenquiryformRouter from "./adminenquiryformRouter.js";
 import adminblogRouter from "./adminblogRouter.js";
+import admincommentRouter from "./admincommentRouter.js";
 
 const adminRouter = Router();
 
@@ -18,5 +19,6 @@ adminRouter.use("/termsandcondition", admintermsandconditionRouter);
 adminRouter.use("/privacypolicy", adminprivacypolicyRouter);
 adminRouter.use("/enquiryform", adminenquiryformRouter);
 adminRouter.use("/blogs", adminblogRouter);
+adminRouter.use("/comment", admincommentRouter);
 
 export default adminRouter;
