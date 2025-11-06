@@ -4,7 +4,7 @@ import { successResponse, errorResponse } from "../../helper/serverResponse.js";
 
 const admincommentRouter = Router();
 
-admincommentRouter.post("/getall", getcommentHandler);
+admincommentRouter.post("/", getcommentHandler);
 admincommentRouter.post("/published/:id", publishedapprovalHandler);
 admincommentRouter.delete("/delete", deletecommitHandler);
 
