@@ -5,7 +5,7 @@ import bcrypt, { compare } from "bcryptjs";
 import crypto from "crypto";
 import usermodel from "../model/usermodel.js";
 import dotenv from "dotenv";
-import nodemailer from "nodemailer";
+// import nodemailer from "nodemailer";
 
 dotenv.config();
 const secrectKey = crypto.randomBytes(48).toString("hex");
@@ -143,31 +143,31 @@ export async function Admin() {
   }
 }
 
-export async function sendEmail({ to, subject, html }) {
-  try {
-    // Create reusable transporter object using SMTP
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com", // or your own SMTP host
-      port: 587,
-      secure: false, // true for port 465, false for 587
-      auth: {
-        user: process.env.EMAIL_USER, // your website email
-        pass: process.env.EMAIL_PASS, // app password or SMTP password
-      },
-    });
+// export async function sendEmail({ to, subject, html }) {
+//   try {
+//     // Create reusable transporter object using SMTP
+//     const transporter = nodemailer.createTransport({
+//       host: "smtp.gmail.com", // or your own SMTP host
+//       port: 587,
+//       secure: false, // true for port 465, false for 587
+//       auth: {
+//         user: process.env.EMAIL_USER, // your website email
+//         pass: process.env.EMAIL_PASS, // app password or SMTP password
+//       },
+//     });
 
-    // Send mail with defined transport object
-    const info = await transporter.sendMail({
-      from: `"Cadilasci Website" <${process.env.EMAIL_USER}>`,
-      to, // receiver email (website’s email)
-      subject,
-      html,
-    });
+//     // Send mail with defined transport object
+//     const info = await transporter.sendMail({
+//       from: `"Cadilasci Website" <${process.env.EMAIL_USER}>`,
+//       to, // receiver email (website’s email)
+//       subject,
+//       html,
+//     });
 
-    console.log("Email sent: %s", info.messageId);
-    return info;
-  } catch (error) {
-    console.error("Error sending email:", error);
-    throw error;
-  }
-}
+//     console.log("Email sent: %s", info.messageId);
+//     return info;
+//   } catch (error) {
+//     console.error("Error sending email:", error);
+//     throw error;
+//   }
+// }
