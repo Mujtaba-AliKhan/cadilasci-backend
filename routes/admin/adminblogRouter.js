@@ -20,7 +20,7 @@ adminblogRouter.put("/update", updateblogsHandler);
 adminblogRouter.delete("/delete", deleteblogsHandler);
 adminblogRouter.post("/published", publishedapprovalHandler);
 adminblogRouter.use("/blogimage", adminblogimagesRouter);
-adminblogRouter.post("/imagedelete", deleteimageblogHandler);
+adminblogRouter.delete("/imagedelete", deleteimageblogHandler);
 adminblogRouter.post("/featured", featuredblogHandler);
 
 export default adminblogRouter;
