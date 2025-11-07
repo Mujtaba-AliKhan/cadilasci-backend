@@ -70,7 +70,7 @@ export default admincategoryRouter;
 // }
 async function getallcategoryHandler(req, res) {
   try {
-    const category = await categorymodel.find({}).sort({ createdAt: -1 });
+    const category = await categorymodel.find({}).sort({ createdAt: 1 });
     successResponse(res, "success", category);
   } catch (error) {
     console.log("error", error);

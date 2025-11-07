@@ -149,7 +149,7 @@ async function getallproductHandler(req, res) {
             acc[key] = sortby[key] === "asc" ? 1 : -1;
             return acc;
           }, {})
-        : { createdAt: -1 };
+        : { createdAt: 1 };
 
     // Total count for pagination
     const totalCount = await productmodel.countDocuments(matchQuery);

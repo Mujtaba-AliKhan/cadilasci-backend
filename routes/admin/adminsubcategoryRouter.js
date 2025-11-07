@@ -16,7 +16,7 @@ async function getallsubcategoryHandler(req, res) {
     const subcategories = await subcategorymodel
       .find({})
       .populate("categoryid", "categoryname")
-      .sort({ createdAt: -1 }); // show category info
+      .sort({ createdAt: 1 }); // show category info
     successResponse(res, "success", subcategories);
   } catch (error) {
     console.log("error", error);

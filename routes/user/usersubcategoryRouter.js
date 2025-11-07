@@ -11,7 +11,9 @@ usersubcategoryRouter.get("/:categoryid", getallsubcategoryHandler);
 async function getallsubcategoryHandler(req, res) {
   try {
     const { categoryid } = req.params;
-    const subcategory = await subcategorymodel.find({ categoryid });
+    const subcategory = await subcategorymodel.find({ categoryid }).sort({
+      createdAt: 1,
+    });
     if (!subcategory.length) {
       return errorResponse(res, 404, "subcategories not found in the category");
     }
