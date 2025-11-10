@@ -5,6 +5,7 @@ import { S3Client, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import adminproductuploadRouter from "./adminuploadproductRouter.js";
 import categorymodel from "../../model/categorymodel.js";
 import subcategorymodel from "../../model/subcategorymodel.js";
+import mongoose from "mongoose";
 
 const s3 = new S3Client({
   region: process.env.AWS_REGION,
@@ -35,43 +36,49 @@ async function getallproductHandler(req, res) {
       categoryid = "",
       subcategoryid = "",
     } = req.body;
+
     const limit = 10;
     const skip = pageno * limit;
-
     let query = {};
 
-    // Apply search
     if (search.trim()) {
       const searchRegex = new RegExp(search.trim(), "i");
+
+      // 🔹 Step 1: find category IDs and subcategory IDs matching search
+      const matchedCategories = await categorymodel
+        .find({ categoryname: { $regex: searchRegex } })
+        .select("_id");
+      const matchedSubcategories = await subcategorymodel
+        .find({ subcategoryname: { $regex: searchRegex } })
+        .select("_id");
+
+      const categoryIds = matchedCategories.map((c) => c._id);
+      const subcategoryIds = matchedSubcategories.map((s) => s._id);
+
+      // 🔹 Step 2: build $or condition
       query.$or = [
         { title: { $regex: searchRegex } },
         { description: { $regex: searchRegex } },
         { specification: { $regex: searchRegex } },
+        { categoryid: { $in: categoryIds } },
+        { subcategoryid: { $in: subcategoryIds } },
       ];
 
+      // Optional: allow direct _id search
       if (mongoose.Types.ObjectId.isValid(search.trim())) {
         query.$or.push({ _id: new mongoose.Types.ObjectId(search.trim()) });
       }
     }
 
-    if (categoryid) {
-      query.categoryid = categoryid;
-    }
+    // 🔹 Apply filters
+    if (categoryid) query.categoryid = categoryid;
+    if (subcategoryid) query.subcategoryid = subcategoryid;
 
-    // Apply subcategory filter if provided
-    if (subcategoryid) {
-      query.subcategoryid = subcategoryid;
-    }
-
-    // Apply filters
     if (filterBy && Object.keys(filterBy).length > 0) {
-      query = {
-        ...query,
-        ...filterBy,
-      };
+      query = { ...query, ...filterBy };
     }
 
-    // Sorting logic
+    // 🔹 Sorting logic
     const sortBy =
       Object.keys(sortby).length !== 0
         ? Object.keys(sortby).reduce((acc, key) => {
@@ -80,11 +87,11 @@ async function getallproductHandler(req, res) {
           }, {})
         : { createdAt: -1 };
 
-    // Fetch paginated article
+    // 🔹 Fetch paginated products
     const product = await productmodel
       .find(query)
-      .populate("categoryid", "categoryname categoryslug  _id")
-      .populate("subcategoryid", "subcategoryname subcategoryslug  _id")
+      .populate("categoryid", "categoryname")
+      .populate("subcategoryid", "subcategoryname")
       .sort(sortBy)
       .skip(skip)
       .limit(limit);
@@ -92,12 +99,9 @@ async function getallproductHandler(req, res) {
     const totalCount = await productmodel.countDocuments(query);
     const totalPages = Math.ceil(totalCount / limit);
 
-    successResponse(res, "successfully", {
-      product,
-      totalPages,
-    });
+    successResponse(res, "successfully", { product, totalPages });
   } catch (error) {
-    console.log("error", error);
+    console.error("error", error);
     errorResponse(res, 500, "internal server error");
   }
 }
