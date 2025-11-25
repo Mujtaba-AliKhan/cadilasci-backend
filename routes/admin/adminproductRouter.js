@@ -37,7 +37,7 @@ async function getallproductHandler(req, res) {
       subcategoryid = "",
     } = req.body;
 
-    const limit = 10;
+    const limit = 20;
     const skip = pageno * limit;
     let query = {};
 
