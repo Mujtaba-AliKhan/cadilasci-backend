@@ -6,6 +6,10 @@ const contactSchema = new Schema(
     email: String,
     message: String,
     country: String,
+    company: {
+      type: String,
+      default: "",
+    },
   },
   { timestamps: true, versionKey: false }
 );

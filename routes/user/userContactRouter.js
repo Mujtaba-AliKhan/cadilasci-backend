@@ -10,11 +10,11 @@ export default usercontactRouter;
 
 async function createcontactHandler(req, res) {
   try {
-    const { fullname, email, message, country, mobile } = req.body;
+    const { fullname, email, message, country, mobile, company } = req.body;
     if (!fullname || !email || !message || !country || !mobile) {
       return errorResponse(res, 400, "some params are missing");
     }
-    const params = { fullname, email, message, country, mobile };
+    const params = { fullname, email, message, country, mobile, company };
     const contact = await contactmodel.create(params);
     successResponse(res, "contact created successfully", contact);
   } catch (error) {
